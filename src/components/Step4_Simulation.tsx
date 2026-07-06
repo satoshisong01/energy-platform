@@ -26,7 +26,9 @@ const toUk = (val: number) => (val / 100000000).toFixed(2);
 
 export default function Step4_Simulation() {
   const store = useProposalStore();
-  const { config, rationalization, truckCount, contractType } = store;
+  const { rationalization, truckCount, contractType } = store;
+  // 좌측 표시도 우측 미리보기와 동일하게: 불러온 자료면 스냅샷(activeConfig), 아니면 전역 config
+  const config = store.activeConfig ?? store.config;
 
   const [showRationalization, setShowRationalization] = useState(false);
   const [suppressCostAlerts, setSuppressCostAlerts] = useState(false);

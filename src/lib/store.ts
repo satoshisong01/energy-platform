@@ -272,6 +272,8 @@ export interface ProposalState {
   loadGlobalConfig: () => Promise<void>;
   /** 현재 단가·금융·요금제를 전역 공통 설정으로 저장 → 모든 자료에 적용. */
   saveGlobalConfig: () => Promise<boolean>;
+  /** 현재 열린 자료를 전역 최신 단가로 갱신(스냅샷 해제). 저장 시 그 값으로 확정된다. */
+  applyGlobalConfigToActive: () => void;
   getSimulationResults: () => SimulationResult;
 }
 
@@ -541,7 +543,14 @@ export const useProposalStore = create<ProposalState>((set, get) => ({
     get().recalculateInvestment();
   },
   updateConfig: (field, value) => {
-    set((state) => ({ config: { ...state.config, [field]: value } }));
+    set((state) => ({
+      config: { ...state.config, [field]: value },
+      // 자료가 열려 있으면(activeConfig 존재) 그 자료의 작업본에도 반영 → 우측 미리보기 즉시 갱신.
+      // DB의 기존 스냅샷은 저장 전까지 불변(저장 안 하고 다시 열면 원래 값 복원).
+      activeConfig: state.activeConfig
+        ? { ...state.activeConfig, [field]: value }
+        : null,
+    }));
     if (field === 'solar_capacity_factor') {
       get().recalculateCapacity(get().roofAreas);
     } else {
@@ -712,7 +721,6 @@ export const useProposalStore = create<ProposalState>((set, get) => ({
     }
   },
   saveAsProposal: async (customName) => {
-    const state = get();
     const isDuplicate = await get().checkDuplicateName(customName);
     if (isDuplicate) {
       alert(
@@ -720,6 +728,10 @@ export const useProposalStore = create<ProposalState>((set, get) => ({
       );
       return false;
     }
+    // 복제 = 새 자료 → 단가·금융은 현재 전역 기준으로 재계산해 저장(과거 스냅샷 미승계).
+    // 나머지 입력(고객/사용량/용량 등)은 그대로 복사됨.
+    get().applyGlobalConfigToActive();
+    const state = get();
     const saveData = buildProposalSaveData(state);
     try {
       const { data, error } = await supabase
@@ -962,6 +974,20 @@ export const useProposalStore = create<ProposalState>((set, get) => ({
       alert(`전역 설정 저장 실패: ${err.message}`);
       return false;
     }
+  },
+  applyGlobalConfigToActive: () => {
+    // 스냅샷 해제 → 현재 열린 자료가 전역 최신 단가/금융으로 계산됨.
+    // 선택된 요금제의 기본요금·절감단가도 전역 요금제표 최신값으로 갱신.
+    const g = get();
+    const matched = g.tariffPresets.find((p) => p.name === g.contractType);
+    set({
+      activeConfig: null,
+      activeFinancialSettings: null,
+      ...(matched
+        ? { baseRate: matched.baseRate, unitPriceSavings: matched.savings }
+        : {}),
+    });
+    get().recalculateInvestment();
   },
   getSimulationResults: () => {
     const state = get();

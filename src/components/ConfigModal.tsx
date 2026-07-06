@@ -9,6 +9,7 @@ import {
   LucideFilePlus,
   LucideSettings,
   LucideBattery,
+  LucideRefreshCw,
 } from 'lucide-react';
 
 import ProposalListModal from './ProposalListModal';
@@ -211,6 +212,34 @@ export default function ConfigModal({ isOpen, onClose }: Props) {
                     <LucideSave size={14} /> 전역 저장 (새 자료 기준)
                   </button>
                 </div>
+
+                {/* 불러온 자료가 과거 스냅샷으로 계산 중일 때: 현재 전역 단가로 갱신 */}
+                {store.activeConfig && (
+                  <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+                    <div className="text-xs text-blue-800 leading-relaxed">
+                      지금 불러온 자료는 <b>저장 당시 단가(과거 값)</b>로 계산 중입니다.
+                      이 자료를 <b>현재 전역 단가</b>로 다시 계산하려면 오른쪽 버튼을 누른 뒤
+                      <b> [저장]</b>하세요.
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (
+                          !confirm(
+                            '이 자료를 현재 전역 단가로 다시 계산합니다.\n저장해야 확정됩니다. 계속할까요?',
+                          )
+                        )
+                          return;
+                        store.applyGlobalConfigToActive();
+                        alert(
+                          '✅ 현재 전역 단가로 갱신했습니다. 확정하려면 [저장]하세요.',
+                        );
+                      }}
+                      className="shrink-0 flex items-center gap-1 bg-blue-600 text-white px-3 py-2 rounded text-xs font-bold hover:bg-blue-700 transition shadow-sm"
+                    >
+                      <LucideRefreshCw size={14} /> 이 자료에 최신 단가 적용
+                    </button>
+                  </div>
+                )}
 
                 {activeConfigSubTab === 'basic' ? (
                   <div className="space-y-8">
