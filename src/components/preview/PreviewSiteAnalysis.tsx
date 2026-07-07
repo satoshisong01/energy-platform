@@ -39,10 +39,10 @@ export default function PreviewSiteAnalysis() {
       <div className={styles.contentGrid}>
         {/* [왼쪽] 공장 지붕 분석 */}
         <div className={styles.leftPanel}>
-          <div className={styles.subHeader}>공장 지붕</div>
+          <div className={styles.subHeader}>설치장소</div>
 
           <div className={styles.areaInfoBox}>
-            <span className={styles.label}>공장 지붕 면적</span>
+            <span className={styles.label}>설치장소 면적</span>
             <span className={styles.valMain}>
               {Math.round(totalAreaPyeong).toLocaleString()} 평
             </span>

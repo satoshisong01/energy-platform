@@ -56,7 +56,7 @@ export const PdfPage2SiteAnalysis: React.FC<{ data: Page2Data }> = ({
           }}
         >
           <Text style={{ color: 'white', fontSize: 9, fontWeight: 700 }}>
-            공장 지붕
+            설치장소
           </Text>
         </View>
 
@@ -79,7 +79,7 @@ export const PdfPage2SiteAnalysis: React.FC<{ data: Page2Data }> = ({
               marginRight: 8,
             }}
           >
-            공장 지붕 면적
+            설치장소 면적
           </Text>
           <Text
             style={{
